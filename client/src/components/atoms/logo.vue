@@ -4,7 +4,7 @@
 		@click="goHome"
 	>
 		<h1 class="text-4xl font-bold select-none text-white">
-			💗 My Notes App
+			💗 Notes App
 		</h1>
 	</div>
 </template>

@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Note;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class NotePolicy
 {
@@ -65,5 +64,16 @@ class NotePolicy
     public function forceDelete(User $user, Note $note): bool
     {
         return false;
+    }
+
+    public function before(User $user, string $ability): ?bool
+    {
+        // If Jackie is a super-admin, she can do EVERYTHING.
+        // We return null otherwise so the specific methods (view, update, etc.) still run for others.
+        if ($user->hasRole('super-admin')) {
+            return true;
+        }
+
+        return null;
     }
 }

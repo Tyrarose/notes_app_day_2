@@ -11,20 +11,23 @@ export const router = createRouter({
     }
 });
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
 
   if (!auth.initialized) {
     await auth.init()
   }
 
-  if (to.meta.requiresAuth && !auth.token) {
-    return '/'
+  // If logged in and going to Login page, send to Notes
+  if (to.path === '/' && auth.isAuthenticated) {
+    return next('/notes')
   }
 
-  if (to.path === '/' && auth.token) {
-    return '/notes'
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return next('/')
   }
-});
+
+  next()
+})
 
 export default router;

@@ -5,9 +5,10 @@ import NotFoundView from '@/views/NotFoundView.vue'
 
 const routes: RouteRecordRaw[] = [
   { 
-    path: '/', 
-    component: LoginView 
-  },
+  path: '/',
+  name: 'login',
+  component: LoginView 
+},
   { 
     path: '/notes', 
     component: NotesView,

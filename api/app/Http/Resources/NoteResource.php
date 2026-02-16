@@ -14,13 +14,13 @@ class NoteResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return[
+        return [
             // 'id' => $this->id,
             'id' => $this->hash,
             'title' => $this->title,
             'content' => $this->content,
             'team_id' => $this->team,
-            'team_admin'   => $this->user->name,
+            'team_admin' => $this->user->name,
 
             // not really needed
             // 'created_at' => $this->created_at,

@@ -1,23 +1,23 @@
 <template>
   <div class="min-h-screen bg-black flex flex-col">
-    <AppHeader /> 
+    <Header v-model="searchQuery" /> 
 
     <main class="flex-1">
       <slot />
     </main>
 
-    <AppFooter />
+    <Footer />
   </div>
 </template>
 
 <script>
-import AppHeader from '@/components/header.vue';
-import AppFooter from '@/components/footer.vue';
+import Header from '@/components/header.vue';
+import Footer from '@/components/footer.vue';
 
 export default {
   components: {
-    AppHeader,
-    AppFooter
+    Header,
+    Footer
   }
 }
 </script>

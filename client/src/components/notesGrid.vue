@@ -20,7 +20,6 @@ const props = defineProps<{
 // Local reactive copy
 const localNotes = ref([...props.notes]);
 
-// Keep in sync if parent updates
 watch(
   () => props.notes,
   (newNotes) => {

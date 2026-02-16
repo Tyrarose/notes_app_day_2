@@ -91,7 +91,8 @@ class AuthController extends Controller
                 // 'id' => $user->hash,
                 'name' => $user->name,
                 // 'email' => $user->email,
-                'role' => $user->getRoleNames()->first() ?? 'No Role',
+                'roles' => $user->getRoleNames(),
+                'permissions' => $user->getAllPermissions()->pluck('name'),
                 'teams' => $user->teams->map(fn ($team) => [
                     'id' => $team->id,
                     'name' => $team->name,

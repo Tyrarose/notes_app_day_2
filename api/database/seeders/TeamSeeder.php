@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Note;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -49,7 +48,7 @@ class TeamSeeder extends Seeder
             );
 
             // Link team_admin to Team (avoid duplicates)
-            if (!$team_admin->teams()->where('team_id', $team->id)->exists()) {
+            if (! $team_admin->teams()->where('team_id', $team->id)->exists()) {
                 $team_admin->teams()->attach($team);
             }
 

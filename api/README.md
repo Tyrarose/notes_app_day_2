@@ -146,3 +146,4 @@ composer require laravel/scout
 php artisan vendor:publish --provider="Laravel\Scout\ScoutServiceProvider"
 
 npm install axios pinia vue-router
+composer exec pint

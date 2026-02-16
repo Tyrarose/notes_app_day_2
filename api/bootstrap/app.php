@@ -27,10 +27,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Force the CORS configuration
         $middleware->append(\Illuminate\Http\Middleware\HandleCors::class);
 
-        $middleware->alias([
-            'team.context' => \App\Http\Middleware\SetTeamContext::class,
-        ]);
-
     })
     // ->withMiddleware(function (Middleware $middleware): void {
     //     $middleware->alias([

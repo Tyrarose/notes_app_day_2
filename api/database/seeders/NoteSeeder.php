@@ -23,10 +23,9 @@ class NoteSeeder extends Seeder
             foreach ($eligibleUsers as $user) {
                 $roleName = $user->hasRole('admin') ? 'Admin' : 'Editor';
 
-                // Loop 3 times to create 3 notes per user
-                for ($i = 1; $i <= 3; $i++) {
+                for ($i = 1; $i <= 1; $i++) {
                     Note::create([
-                        'title'   => "Note #{$i} from {$user->name} ({$roleName} of {$team->name})",
+                        'title' => "Note #{$i} from {$user->name} ({$roleName} of {$team->name})",
                         'content' => fake()->words(3, true),
                         'user_id' => $user->id,
                         'team_id' => $team->id,

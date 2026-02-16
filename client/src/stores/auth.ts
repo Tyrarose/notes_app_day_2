@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from '@/services/api'
+import api from "@/services/api";
 
 export const useAuthStore = defineStore("auth", {
 	state: () => ({
@@ -11,6 +11,12 @@ export const useAuthStore = defineStore("auth", {
 	persist: true,
 	getters: {
 		isAuthenticated: (state) => !!state.token,
+		can: (state) => {
+			return (permission: string): boolean => {
+				if (!state.user?.permissions) return false;
+				return state.user.permissions.includes(permission);
+			};
+		},
 		currentTeamName: (state) => {
 			if (!state.user?.teams) return "Unknown Team";
 
@@ -24,25 +30,26 @@ export const useAuthStore = defineStore("auth", {
 
 	actions: {
 		async init() {
-    if (this.initialized) return;
+			if (this.initialized || !this.token) {
+				this.initialized = true;
+				return;
+			}
 
-    if (this.token) {
-        try {
-            const res = await api.get('/user');
-            this.user = res.data;
-
-            // If no current team, set default from API
-            if (!this.currentTeamId && res.data.teams?.length) {
-                this.currentTeamId = res.data.teams[0].id;
-            }
-
-        } catch (error) {
-            this.logout();
-        }
-    }
-
-    this.initialized = true;
-},
+			try {
+				const res = await api.get("/user");
+				this.user = res.data;
+				if (!this.currentTeamId && res.data.teams?.length) {
+					this.currentTeamId = res.data.teams[0].id;
+				}
+			} catch (error: any) {
+				// Only logout if it's an Auth error (401)
+				if (error.response?.status === 401) {
+					this.logout();
+				}
+			} finally {
+				this.initialized = true;
+			}
+		},
 		setAuth(payload: { user: any; token: string; teamId: any }) {
 			this.user = payload.user;
 			this.token = payload.token;

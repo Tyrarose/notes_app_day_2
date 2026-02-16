@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-
 use App\Policies\NotePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,12 +9,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Scout\Searchable;
 use Veelasky\LaravelHashId\Eloquent\HashableId;
 
-
 class Note extends Model
 {
-    use SoftDeletes, HasFactory, HashableId, Searchable;
+    use HasFactory, HashableId, Searchable, SoftDeletes;
 
-    protected $fillable = ['title', 'content','user_id','team_id'];
+    protected $fillable = ['title', 'content', 'user_id', 'team_id'];
 
     public static function policy()
     {
@@ -24,25 +22,27 @@ class Note extends Model
 
     public function resolveRouteBinding($value, $field = null)
     {
-        // $id = $this->hashToId($value);
-        // if (!$id) {return null;}
-        // return $this->where('id', $id)->first() ?? abort(404);
-
         $id = $this->hashToId($value);
         $teamId = getPermissionsTeamId();
 
-        if (! $id) {abort(404);}
+        // logger(['hash' => $value,'decoded_id' => $id,'current_team' => $teamId,]);
+
+        if (! $id) {
+            abort(404);
+        }
 
         return $this->where('id', $id)
-            ->where('team_id', $teamId)
+            // ->where('team_id', $teamId)
             ->firstOrFail();
     }
+
     public static function findByHashOrFail($hash)
     {
         $id = (new static)->hashToId($hash);
-        if (!$id) {
+        if (! $id) {
             abort(404);
         }
+
         return static::where('id', $id)
             ->where('team_id', getPermissionsTeamId())
             ->firstOrFail();
@@ -65,5 +65,4 @@ class Note extends Model
             'content' => $this->content,
         ];
     }
-
 }

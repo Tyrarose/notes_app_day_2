@@ -4,14 +4,15 @@ namespace App\Providers;
 
 use App\Models\Note;
 use App\Policies\NotePolicy;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
         Note::class => NotePolicy::class,
     ];
+
     /**
      * Register services.
      */
@@ -27,7 +28,7 @@ class AuthServiceProvider extends ServiceProvider
     {
         // $this->registerPolicies();
 
-        Gate::before(function($user, $ability) {
+        Gate::before(function ($user, $ability) {
             return $user->hasRole('super-admin') ? true : null;
         });
     }

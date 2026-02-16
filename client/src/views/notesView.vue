@@ -18,7 +18,7 @@
 								>Welcome</span
 							>
 							<p class="text-white text-lg font-semibold">
-								{{ auth.user?.name }}
+								{{ auth.user?.name ?? "No Name" }}
 							</p>
 						</div>
 
@@ -27,20 +27,21 @@
 						<div class="flex justify-between text-xs">
 							<span class="text-pink-400 font-medium">Role:</span>
 							<span class="text-white capitalize">{{
-								auth.user?.role
+								auth.user?.roles?.[0] ?? "No Role"
 							}}</span>
 						</div>
 
 						<div class="flex justify-between text-xs">
 							<span class="text-pink-400 font-medium">Team:</span>
 							<span class="text-white">{{
-								auth.currentTeamName
+								auth.currentTeamName ?? "No Team"
 							}}</span>
 						</div>
 					</div>
 				</div>
 
 				<div
+					v-if="canCreate"
 					class="p-6 bg-black border border-pink-500 rounded-xl text-white w-full max-w-sm"
 				>
 					<h1 class="text-xl font-bold mb-4 text-pink-500">
@@ -77,12 +78,20 @@
 						</div>
 						<button
 							type="submit"
-							:disabled="isSubmitting"
-							class="w-full py-2 bg-pink-500 hover:bg-pink-600 disabled:bg-neutral-600 text-white font-bold rounded transition duration-200"
+							class="w-full py-2 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded transition duration-200"
 						>
 							{{ isSubmitting ? "Saving..." : "Create Note" }}
 						</button>
 					</form>
+				</div>
+
+				<div
+					v-else
+					class="p-6 bg-neutral-900 border border-neutral-800 rounded-xl text-neutral-500 w-full max-w-sm text-center italic"
+				>
+					<p>
+						You do not have permission to create notes in this team.
+					</p>
 				</div>
 			</aside>
 
@@ -94,23 +103,28 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import api from "@/api/axios";
 import DefaultLayout from "@/layout/defaultLayout.vue";
 import NotesGrid from "@/components/notesGrid.vue";
 import { useAuthStore } from "@/stores/auth";
+import debounce from 'lodash.debounce';
 
 const auth = useAuthStore();
 const notes = ref([]);
 
-// Form State
 const title = ref("");
 const content = ref("");
 const isSubmitting = ref(false);
+const searchQuery = ref("");
 
-const fetchNotes = async () => {
-	const res = await api.get("/notes");
-	notes.value = res.data.data;
+const canCreate = computed(() => auth.can("create notes"));
+
+const fetchNotes = async (search = "") => {
+  const res = await api.get("/notes", {
+    params: { search }
+  });
+  notes.value = res.data.data;
 };
 
 const handleSubmit = async () => {
@@ -138,6 +152,13 @@ const handleSubmit = async () => {
 		isSubmitting.value = false;
 	}
 };
+
+watch(
+  searchQuery,
+  debounce((val: string) => {
+    fetchNotes(val);
+  }, 300)
+);
 
 onMounted(fetchNotes);
 </script>

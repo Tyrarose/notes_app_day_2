@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\NoteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\NoteController;
 
 // Route::apiResource('notes', NoteController::class);
 
@@ -22,7 +22,7 @@ Route::middleware(['auth:sanctum', 'team.context'])->get('/user', function (Requ
         'id' => $user->hash,
         'name' => $user->name,
         'email' => $user->email,
-        'role' => $user->getRoleNames()->first() ?? 'No Role',
+        'roles' => $user->getRoleNames(),
         'teams' => $user->teams->map(fn ($team) => [
             'id' => $team->id,
             'name' => $team->name,

@@ -13,7 +13,7 @@ use Veelasky\LaravelHashId\Eloquent\HashableId;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens, HashableId, HasRoles;
+    use HasApiTokens, HasFactory, HashableId, HasRoles, Notifiable;
 
     protected $appends = ['hash'];
 
@@ -56,7 +56,6 @@ class User extends Authenticatable
         ];
     }
 
-
     public function notes()
     {
         return $this->hasMany(Note::class);
@@ -67,12 +66,11 @@ class User extends Authenticatable
         return $this->idToHash($this->id);
     }
 
-
     public function resolveRouteBinding($value, $field = null)
     {
         $id = $this->hashToId($value);
 
-        if (!$id) {
+        if (! $id) {
             return null;
         }
 
@@ -89,7 +87,8 @@ class User extends Authenticatable
     //     return $this->role === self::ROLE_EDITOR;
     // }
 
-    public function teams() {
+    public function teams()
+    {
         return $this->belongsToMany(Team::class);
     }
 
@@ -97,5 +96,4 @@ class User extends Authenticatable
     {
         setPermissionsTeamId($team->id);
     }
-
 }
