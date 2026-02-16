@@ -1,14 +1,3 @@
-<template>
-	<div
-		class="flex items-center justify-center cursor-pointer"
-		@click="goHome"
-	>
-		<h1 class="text-4xl font-bold select-none text-white">
-			💗 Notes App
-		</h1>
-	</div>
-</template>
-
 <script>
 export default {
 	methods: {
@@ -18,3 +7,12 @@ export default {
 	},
 };
 </script>
+
+<template>
+	<div
+		class="flex items-center justify-center cursor-pointer"
+		@click="goHome"
+	>
+		<h1 class="text-4xl font-bold select-none text-white">💗 Notes App</h1>
+	</div>
+</template>

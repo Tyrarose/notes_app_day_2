@@ -1,3 +1,64 @@
+<script setup lang="ts">
+import { onMounted, ref, computed, watch } from "vue";
+import api from "@/api/axios";
+import DefaultLayout from "@/layout/defaultLayout.vue";
+import NotesGrid from "@/components/notesGrid.vue";
+import { useAuthStore } from "@/stores/auth";
+import debounce from "lodash.debounce";
+
+const auth = useAuthStore();
+const notes = ref([]);
+
+const title = ref("");
+const content = ref("");
+const isSubmitting = ref(false);
+const searchQuery = ref("");
+
+const canCreate = computed(() => auth.can("create notes"));
+
+const fetchNotes = async (search = "") => {
+	const res = await api.get("/notes", {
+		params: { search },
+	});
+	notes.value = res.data.data;
+};
+
+const handleSubmit = async () => {
+	if (isSubmitting.value) return;
+	isSubmitting.value = true;
+
+	try {
+		await api.post("/notes", {
+			title: title.value,
+			content: content.value,
+			// user_id and team_id are typically handled by the Laravel Controller
+			// via $request->user() and the team context middleware.
+		});
+
+		// Clear form
+		title.value = "";
+		content.value = "";
+
+		// Refresh the list
+		await fetchNotes();
+	} catch (error) {
+		console.error("Failed to create note", error);
+		alert("Error creating note. Check console.");
+	} finally {
+		isSubmitting.value = false;
+	}
+};
+
+watch(
+	searchQuery,
+	debounce((val: string) => {
+		fetchNotes(val);
+	}, 300),
+);
+
+onMounted(fetchNotes);
+</script>
+
 <template>
 	<DefaultLayout>
 		<div class="flex h-[calc(100vh-64px)]">
@@ -101,64 +162,3 @@
 		</div>
 	</DefaultLayout>
 </template>
-
-<script setup lang="ts">
-import { onMounted, ref, computed, watch } from "vue";
-import api from "@/api/axios";
-import DefaultLayout from "@/layout/defaultLayout.vue";
-import NotesGrid from "@/components/notesGrid.vue";
-import { useAuthStore } from "@/stores/auth";
-import debounce from 'lodash.debounce';
-
-const auth = useAuthStore();
-const notes = ref([]);
-
-const title = ref("");
-const content = ref("");
-const isSubmitting = ref(false);
-const searchQuery = ref("");
-
-const canCreate = computed(() => auth.can("create notes"));
-
-const fetchNotes = async (search = "") => {
-  const res = await api.get("/notes", {
-    params: { search }
-  });
-  notes.value = res.data.data;
-};
-
-const handleSubmit = async () => {
-	if (isSubmitting.value) return;
-	isSubmitting.value = true;
-
-	try {
-		await api.post("/notes", {
-			title: title.value,
-			content: content.value,
-			// user_id and team_id are typically handled by the Laravel Controller
-			// via $request->user() and the team context middleware.
-		});
-
-		// Clear form
-		title.value = "";
-		content.value = "";
-
-		// Refresh the list
-		await fetchNotes();
-	} catch (error) {
-		console.error("Failed to create note", error);
-		alert("Error creating note. Check console.");
-	} finally {
-		isSubmitting.value = false;
-	}
-};
-
-watch(
-  searchQuery,
-  debounce((val: string) => {
-    fetchNotes(val);
-  }, 300)
-);
-
-onMounted(fetchNotes);
-</script>

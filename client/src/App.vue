@@ -11,6 +11,6 @@ import { vNeonTrail } from "@/directives/neonTrail";
 
 <style scoped>
 .w-screen {
-  overflow: hidden;
+	overflow: hidden;
 }
 </style>

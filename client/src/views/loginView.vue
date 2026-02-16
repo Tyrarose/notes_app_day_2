@@ -1,3 +1,58 @@
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import { useAuthStore } from "@/stores/auth";
+import { useRouter } from "vue-router";
+import api from "@/services/api";
+import axios from "axios";
+import logo from "@/components/atoms/logo.vue";
+
+interface LoginResponse {
+	user: {
+		id: string;
+		name: string;
+		email: string;
+		roles: string[];
+		teams: any[];
+	};
+	token: string;
+	default_team_id: string;
+	message: string;
+}
+
+const email = ref<string>("");
+const password = ref<string>("");
+const error = ref<string | null>(null);
+const showPassword = ref(false);
+
+const auth = useAuthStore();
+const router = useRouter();
+
+const handleLogin = async (): Promise<void> => {
+	error.value = null;
+
+	try {
+		const res = await api.post<LoginResponse>("/login", {
+			email: email.value,
+			password: password.value,
+		});
+
+		auth.setAuth({
+			user: res.data.user,
+			token: res.data.token,
+			teamId: res.data.default_team_id,
+		});
+
+		await router.push("/notes");
+	} catch (err) {
+		if (axios.isAxiosError(err)) {
+			error.value = err.response?.data?.message ?? "Login failed";
+		} else {
+			error.value = "An unexpected error occurred";
+		}
+	}
+};
+</script>
+
 <template>
 	<div
 		class="container mx-auto h-screen flex items-center justify-center p-4"
@@ -101,61 +156,6 @@
 		</div>
 	</div>
 </template>
-
-<script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { useAuthStore } from "@/stores/auth";
-import { useRouter } from "vue-router";
-import api from "@/services/api";
-import axios from "axios";
-import logo from "@/components/atoms/logo.vue";
-
-interface LoginResponse {
-	user: {
-		id: string;
-		name: string;
-		email: string;
-		roles: string[];
-		teams: any[];
-	};
-	token: string;
-	default_team_id: string;
-	message: string;
-}
-
-const email = ref<string>("");
-const password = ref<string>("");
-const error = ref<string | null>(null);
-const showPassword = ref(false);
-
-const auth = useAuthStore();
-const router = useRouter();
-
-const handleLogin = async (): Promise<void> => {
-	error.value = null;
-
-	try {
-		const res = await api.post<LoginResponse>("/login", {
-			email: email.value,
-			password: password.value,
-		});
-
-		auth.setAuth({
-			user: res.data.user,
-			token: res.data.token,
-			teamId: res.data.default_team_id,
-		});
-
-		await router.push("/notes");
-	} catch (err) {
-		if (axios.isAxiosError(err)) {
-			error.value = err.response?.data?.message ?? "Login failed";
-		} else {
-			error.value = "An unexpected error occurred";
-		}
-	}
-};
-</script>
 
 <style scoped>
 * {
